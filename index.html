@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>NishuAbhyasi — Question Builder</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',sans-serif;background:#0d1117;color:#e6edf3;min-height:100vh;padding:32px 16px}
+.wrap{max-width:560px;margin:0 auto}
+h1{font-size:20px;font-weight:700;margin-bottom:4px}
+h1 span{color:#ff7b00}
+.sub{font-size:13px;color:#8b949e;margin-bottom:28px}
+.step{background:#161b22;border:1px solid #30363d;border-radius:12px;padding:20px;margin-bottom:14px}
+.step-label{font-size:11px;font-weight:700;color:#8b949e;text-transform:uppercase;letter-spacing:.6px;margin-bottom:10px}
+.upload-area{border:2px dashed #30363d;border-radius:10px;padding:32px 16px;text-align:center;cursor:pointer;transition:.2s;position:relative}
+.upload-area:hover,.upload-area.drag{border-color:#388bfd;background:rgba(56,139,253,.06)}
+.upload-area input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.upload-area .ico{font-size:36px;margin-bottom:8px}
+.upload-area .txt{font-size:14px;color:#8b949e}
+.upload-area .txt b{color:#e6edf3}
+#img-preview{width:100%;border-radius:8px;margin-top:14px;max-height:300px;object-fit:contain;background:#010409;display:none;border:1px solid #30363d}
+label{display:block;font-size:12px;font-weight:600;color:#8b949e;margin-bottom:5px;margin-top:12px}
+input[type=text],input[type=url],select,textarea{width:100%;background:#010409;border:1px solid #30363d;border-radius:8px;padding:10px 12px;color:#e6edf3;font-size:14px;font-family:'Segoe UI',sans-serif;outline:none;transition:.15s}
+input:focus,select:focus,textarea:focus{border-color:#388bfd}
+textarea{resize:vertical;min-height:60px;line-height:1.6}
+select option{background:#161b22}
+.opts-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:4px}
+.opt-wrap{position:relative}
+.opt-wrap input[type=text]{padding-left:38px}
+.opt-letter{position:absolute;left:12px;top:50%;transform:translateY(-50%);font-weight:700;font-size:13px;color:#8b949e;pointer-events:none}
+.ans-btns{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:4px}
+.ans-btn{padding:10px 6px;border:1.5px solid #30363d;border-radius:8px;background:none;color:#8b949e;font-weight:700;font-size:15px;cursor:pointer;transition:.15s;font-family:'Segoe UI',sans-serif}
+.ans-btn:hover{border-color:#388bfd;color:#388bfd}
+.ans-btn.selected{border-color:#3fb950;background:rgba(63,185,80,.12);color:#3fb950}
+.btn-submit{width:100%;padding:13px;background:#1f6feb;color:#fff;border:none;border-radius:10px;font-size:15px;font-weight:700;cursor:pointer;transition:.2s;margin-top:6px}
+.btn-submit:hover{background:#388bfd;transform:translateY(-1px)}
+.output{display:none;background:#161b22;border:1px solid #30363d;border-radius:12px;padding:20px;margin-top:14px}
+.output.show{display:block}
+.out-title{font-size:13px;font-weight:700;color:#3fb950;margin-bottom:10px}
+.json-box{background:#010409;border:1px solid #30363d;border-radius:8px;padding:14px 16px;font-family:'Courier New',monospace;font-size:13px;line-height:1.8;color:#e6edf3;white-space:pre-wrap;word-break:break-all;max-height:400px;overflow-y:auto}
+.copy-btn{width:100%;padding:10px;background:none;border:1px solid #30363d;border-radius:8px;color:#8b949e;font-size:13px;font-weight:600;cursor:pointer;margin-top:10px;transition:.15s}
+.copy-btn:hover{border-color:#388bfd;color:#388bfd}
+.copy-btn.done{border-color:#3fb950;color:#3fb950}
+.reset-btn{width:100%;padding:10px;background:none;border:1px solid #30363d;border-radius:8px;color:#8b949e;font-size:13px;font-weight:600;cursor:pointer;margin-top:8px;transition:.15s}
+.reset-btn:hover{border-color:#f85149;color:#f85149}
+.err{font-size:12px;color:#f85149;margin-top:6px;display:none}
+.err.show{display:block}
+.gh-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.note{font-size:11px;color:#8b949e;line-height:1.6;margin-top:10px;padding:8px 10px;background:#010409;border-radius:6px;border-left:2px solid #1f6feb}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Nishu<span>Abhyasi</span> Question Builder</h1>
+  <p class="sub">Create image-based MCQ questions — get ready-to-use JSON</p>
+
+  <div class="step">
+    <div class="step-label">GitHub Config</div>
+    <div class="gh-row">
+      <div><label>Username</label><input type="text" id="gh-user" value="yashuum"/></div>
+      <div><label>Repository</label><input type="text" id="gh-repo" value="NishuAbhyasi2.0"/></div>
+    </div>
+    <div class="gh-row" style="margin-top:0">
+      <div><label>Branch</label><input type="text" id="gh-branch" value="main"/></div>
+      <div><label>Image Folder</label><input type="text" id="gh-folder" value="images"/></div>
+    </div>
+    <div class="note">After submitting, upload the image to your GitHub repo at <code>/images/filename</code> — the URL in the JSON will match exactly.</div>
+  </div>
+
+  <div class="step">
+    <div class="step-label">Step 1 — Question</div>
+    <label>Section</label>
+    <select id="q-section">
+      <option value="General Knowledge">General Knowledge</option>
+      <option value="Teaching Aptitude">Teaching Aptitude</option>
+      <option value="Mental Ability" selected>Mental Ability</option>
+      <option value="Language &amp; Literature">Language &amp; Literature</option>
+    </select>
+    <label>Question Text</label>
+    <textarea id="q-text" placeholder="नीचे दी गई आकृति में कितने त्रिभुज हैं?"></textarea>
+    <label>Explanation <span style="font-weight:400">(shown in review mode — optional)</span></label>
+    <textarea id="q-expl" placeholder="सभी छोटे और बड़े त्रिभुजों की गिनती करें।" style="min-height:48px"></textarea>
+  </div>
+
+  <div class="step">
+    <div class="step-label">Step 2 — Upload Image</div>
+    <div class="upload-area" id="upload-area">
+      <input type="file" id="img-input" accept="image/*" onchange="handleFile(event)"/>
+      <div class="ico">🖼</div>
+      <div class="txt"><b>Click or drag</b> to upload image<br><span style="font-size:12px">PNG, JPG, WebP</span></div>
+    </div>
+    <img id="img-preview" alt="preview"/>
+    <label>Image Filename <span style="font-weight:400">(will be used in GitHub URL)</span></label>
+    <input type="text" id="img-name" placeholder="triangle_q1.png"/>
+    <div class="err" id="err-img">Please upload an image and enter a filename.</div>
+  </div>
+
+  <div class="step">
+    <div class="step-label">Step 3 — Options &amp; Correct Answer</div>
+    <label>Fill all 4 options</label>
+    <div class="opts-grid">
+      <div class="opt-wrap"><span class="opt-letter">A</span><input type="text" id="opt-0" placeholder="Option A"/></div>
+      <div class="opt-wrap"><span class="opt-letter">B</span><input type="text" id="opt-1" placeholder="Option B"/></div>
+      <div class="opt-wrap"><span class="opt-letter">C</span><input type="text" id="opt-2" placeholder="Option C"/></div>
+      <div class="opt-wrap"><span class="opt-letter">D</span><input type="text" id="opt-3" placeholder="Option D"/></div>
+    </div>
+    <div class="err" id="err-opts">Please fill in all 4 options.</div>
+    <label style="margin-top:14px">Select Correct Answer</label>
+    <div class="ans-btns">
+      <button class="ans-btn" onclick="selectAns(0)">A</button>
+      <button class="ans-btn" onclick="selectAns(1)">B</button>
+      <button class="ans-btn" onclick="selectAns(2)">C</button>
+      <button class="ans-btn" onclick="selectAns(3)">D</button>
+    </div>
+    <div class="err" id="err-ans">Please select the correct answer.</div>
+  </div>
+
+  <button class="btn-submit" onclick="submit()">⚡ Generate JSON</button>
+
+  <div class="output" id="output">
+    <div class="out-title">✅ JSON ready — copy and paste into your question bank</div>
+    <div class="json-box" id="json-out"></div>
+    <button class="copy-btn" id="copy-btn" onclick="copyJSON()">📋 Copy JSON</button>
+    <button class="reset-btn" onclick="reset()">＋ Make Another Question</button>
+  </div>
+</div>
+
+<script>
+let selectedAns = -1;
+let hasImage = false;
+
+function handleFile(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  hasImage = true;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    const p = document.getElementById('img-preview');
+    p.src = ev.target.result;
+    p.style.display = 'block';
+    document.querySelector('.upload-area .ico').textContent = '✅';
+    document.querySelector('.upload-area .txt').innerHTML =
+      '<b>' + file.name + '</b><br><span style="font-size:12px;color:#3fb950">Image loaded</span>';
+  };
+  reader.readAsDataURL(file);
+  if (!document.getElementById('img-name').value)
+    document.getElementById('img-name').value = file.name.replace(/\s+/g,'_').toLowerCase();
+}
+
+const ua = document.getElementById('upload-area');
+ua.addEventListener('dragover', e => { e.preventDefault(); ua.classList.add('drag'); });
+ua.addEventListener('dragleave', () => ua.classList.remove('drag'));
+ua.addEventListener('drop', e => {
+  e.preventDefault(); ua.classList.remove('drag');
+  const f = e.dataTransfer.files[0];
+  if (f && f.type.startsWith('image/')) {
+    document.getElementById('img-input').files = e.dataTransfer.files;
+    handleFile({ target: { files: e.dataTransfer.files } });
+  }
+});
+
+function selectAns(i) {
+  selectedAns = i;
+  document.querySelectorAll('.ans-btn').forEach((b,j) => b.classList.toggle('selected', i===j));
+  document.getElementById('err-ans').classList.remove('show');
+}
+
+function show(id){ document.getElementById(id).classList.add('show'); }
+function hide(id){ document.getElementById(id).classList.remove('show'); }
+
+function submit() {
+  let ok = true;
+  const fname = document.getElementById('img-name').value.trim();
+  if (!hasImage || !fname) { show('err-img'); ok=false; } else hide('err-img');
+  const opts = [0,1,2,3].map(i => document.getElementById('opt-'+i).value.trim());
+  if (opts.some(o=>!o)) { show('err-opts'); ok=false; } else hide('err-opts');
+  if (selectedAns === -1) { show('err-ans'); ok=false; } else hide('err-ans');
+  if (!ok) return;
+
+  const user   = document.getElementById('gh-user').value.trim() || 'yashuum';
+  const repo   = document.getElementById('gh-repo').value.trim() || 'NishuAbhyasi2.0';
+  const branch = document.getElementById('gh-branch').value.trim() || 'main';
+  const folder = document.getElementById('gh-folder').value.trim() || 'images';
+  const imageURL = `https://raw.githubusercontent.com/${user}/${repo}/${branch}/${folder}/${fname}`;
+
+  const obj = {
+    section: document.getElementById('q-section').value,
+    q: document.getElementById('q-text').value.trim() || 'नीचे दी गई आकृति में देखें।',
+    image: imageURL,
+    options: opts,
+    correct: selectedAns
+  };
+  const expl = document.getElementById('q-expl').value.trim();
+  if (expl) obj.explanation = expl;
+
+  document.getElementById('json-out').textContent = JSON.stringify(obj, null, 2);
+  const out = document.getElementById('output');
+  out.classList.add('show');
+  out.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function copyJSON() {
+  navigator.clipboard.writeText(document.getElementById('json-out').textContent).then(() => {
+    const b = document.getElementById('copy-btn');
+    b.textContent = '✅ Copied!';
+    b.classList.add('done');
+    setTimeout(() => { b.textContent = '📋 Copy JSON'; b.classList.remove('done'); }, 2000);
+  });
+}
+
+function reset() {
+  hasImage = false; selectedAns = -1;
+  ['q-text','q-expl','img-name'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('img-preview').style.display = 'none';
+  document.getElementById('img-input').value = '';
+  document.querySelector('.upload-area .ico').textContent = '🖼';
+  document.querySelector('.upload-area .txt').innerHTML = '<b>Click or drag</b> to upload image<br><span style="font-size:12px">PNG, JPG, WebP</span>';
+  [0,1,2,3].forEach(i => document.getElementById('opt-'+i).value = '');
+  document.querySelectorAll('.ans-btn').forEach(b => b.classList.remove('selected'));
+  document.getElementById('output').classList.remove('show');
+  ['err-img','err-opts','err-ans'].forEach(hide);
+  window.scrollTo({ top:0, behavior:'smooth' });
+}
+</script>
+</body>
+</html>
